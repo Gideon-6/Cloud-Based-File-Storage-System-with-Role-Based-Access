@@ -1,0 +1,141 @@
+helllo there test file!!!
+
+/* Container and Layout */
+.file-handler-container {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+.header {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 30px;
+    font-size: 1.8em;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+}
+
+/* Section Styling */
+.upload-section, .download-section {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+/* File Input Customization */
+.file-input-label {
+    background-color: #f1f1f1;
+    color: #333;
+    padding: 10px 15px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 2px dashed #ccc;
+    flex-grow: 1;
+    text-align: left;
+    transition: background-color 0.2s, border-color 0.2s;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-input-label:hover {
+    background-color: #e0e0e0;
+    border-color: #b3b3b3;
+}
+
+.file-input {
+    /* Hide the actual file input */
+    display: none;
+}
+
+/* Button Styling */
+.action-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s, transform 0.1s;
+    white-space: nowrap;
+}
+
+.upload-button {
+    background-color: #2ecc71; /* Green */
+    color: white;
+}
+
+.upload-button:hover:not(:disabled) {
+    background-color: #27ae60;
+    transform: translateY(-1px);
+}
+
+.upload-button:disabled {
+    background-color: #a9d3b8;
+    cursor: not-allowed;
+}
+
+.download-button {
+    background-color: #3498db; /* Blue */
+    color: white;
+}
+
+.download-button:hover {
+    background-color: #2980b9;
+    transform: translateY(-1px);
+}
+
+/* Text Input Styling */
+.download-input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    flex-grow: 1;
+    font-size: 1em;
+}
+
+.download-input:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+}
+
+/* Message & Link Styling */
+.message {
+    margin-top: 15px;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.success {
+    background-color: #e6ffe6;
+    color: #27ae60;
+    border: 1px solid #27ae60;
+}
+
+.error {
+    background-color: #ffe6e6;
+    color: #e74c3c;
+    border: 1px solid #e74c3c;
+}
+
+.download-link-container {
+    margin-top: 15px;
+    font-size: 0.9em;
+}
+
+.download-link {
+    color: #3498db;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.download-link:hover {
+    text-decoration: underline;
+}
