@@ -1,180 +1,163 @@
-/* Container and Layout */
-.file-handler-container {
-    max-width: 550px;
-    margin: 50px auto;
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-    background-color: #f7f9fc;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* ----------------------------------- */
+/* GLOBAL PAGE STYLING (The Background) */
+/* ----------------------------------- */
+body {
+    /* Subtle light blue/gray gradient for the background */
+    background-image: linear-gradient(to bottom right, #f8f9fa, #e9ecef);
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
 }
 
-.header {
-    text-align: center;
-    color: #2c3e50;
-    margin-bottom: 5px;
-    font-size: 2em;
-}
-
-.subtitle {
-    text-align: center;
-    color: #7f8c8d;
-    margin-bottom: 30px;
-    font-size: 0.9em;
-}
-
-hr {
-    border: none;
-    border-top: 1px solid #ddd;
-    margin: 25px 0;
-}
-
-/* Section Styling */
-.section {
-    padding: 20px;
-    border: 1px solid #e0e0e0;
+/* ----------------------------------- */
+/* MAIN APP CONTAINER STYLING */
+/* ----------------------------------- */
+.App {
+    max-width: 1000px;
+    margin: 0 auto; /* Center the application container */
+    background-color: #ffffff; /* White background for the app content */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Soft shadow for depth */
     border-radius: 8px;
-    background-color: #ffffff;
-    margin-bottom: 20px;
-}
-
-.section-title {
-    color: #34495e;
-    margin-top: 0;
-    margin-bottom: 15px;
-    font-size: 1.2em;
-}
-
-.upload-section, .download-section {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-/* File Input Customization */
-.file-input-label {
-    background-color: #ecf0f1;
-    color: #333;
-    padding: 10px 15px;
-    border-radius: 6px;
-    cursor: pointer;
-    border: 1px solid #bdc3c7;
-    flex-grow: 1;
-    text-align: left;
-    transition: background-color 0.2s;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-height: 100vh;
 }
 
-.file-input-label:hover {
-    background-color: #e0e6e9;
-}
-
-.file-input-hidden {
-    /* Hide the actual file input */
-    display: none;
-}
-
-/* Text Input Styling */
-.text-input {
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    flex-grow: 1;
-    font-size: 1em;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.text-input:focus {
-    border-color: #3498db;
-    outline: none;
-    box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
-}
-
-/* Button Styling */
-.action-button {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: background-color 0.2s, transform 0.1s;
-    white-space: nowrap;
+/* ----------------------------------- */
+/* HEADER STYLING */
+/* ----------------------------------- */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background-color: #343a40; /* Dark background for professional header */
     color: white;
 }
 
-.upload-button {
-    background-color: #2ecc71; /* Green */
+.user-info {
+    display: flex;
+    align-items: center;
 }
 
-.upload-button:hover:not(:disabled) {
-    background-color: #27ae60;
-    transform: translateY(-1px);
+.user-info span {
+    font-weight: 500;
+    margin-right: 15px;
+    font-size: 0.95em;
+}
+
+.user-info button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.user-info button:hover {
+    background-color: #0056b3;
+}
+
+/* ----------------------------------- */
+/* FILEUPLOAD COMPONENT STYLING */
+/* ----------------------------------- */
+
+.upload-section {
+    display: flex;
+    gap: 10px;
+    padding: 20px;
+    border-bottom: 1px solid #dee2e6; /* Light gray border */
+    align-items: center;
+}
+
+.file-list-section {
+    padding: 20px;
+}
+
+.file-list-section h3 {
+    color: #343a40;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+}
+
+.file-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #f8f9fa;
+    transition: background-color 0.1s;
+}
+
+.file-list-item:hover {
+    background-color: #f8f9fa;
+}
+
+.file-list-item span {
+    flex-grow: 1;
+    font-weight: 600;
+    color: #495057;
+}
+
+.file-list-item div {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.action-button {
+    border: none;
+    border-radius: 4px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background-color 0.2s;
+    margin-left: 10px;
 }
 
 .download-button {
-    background-color: #3498db; /* Blue */
+    background-color: #28a745; /* Success Green */
+    color: white;
 }
 
-.download-button:hover:not(:disabled) {
-    background-color: #2980b9;
-    transform: translateY(-1px);
+.download-button:hover {
+    background-color: #1e7e34;
 }
 
-.action-button:disabled {
-    background-color: #bdc3c7;
-    cursor: not-allowed;
+.delete-button {
+    background-color: #dc3545; /* Danger Red */
+    color: white;
+}
+
+.delete-button:hover {
+    background-color: #c82333;
 }
 
 /* Message Styling */
 .message {
-    margin-top: 20px;
+    margin: 20px;
     padding: 12px;
-    border-radius: 6px;
-    font-weight: bold;
+    border-radius: 4px;
+    font-weight: 600;
     text-align: left;
 }
 
 .info {
-    background-color: #f0f0f5;
-    color: #34495e;
-}
-
-.loading {
-    background-color: #fcf8e3;
-    color: #8a6d3b;
-    border: 1px solid #faebcc;
+    background-color: #e9ecef;
+    color: #495057;
+    border: 1px solid #ced4da;
 }
 
 .success {
-    background-color: #e6ffe6;
-    color: #27ae60;
-    border: 1px solid #27ae60;
+    background-color: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
 }
 
 .error {
-    background-color: #ffe6e6;
-    color: #e74c3c;
-    border: 1px solid #e74c3c;
-}
-
-/* Download Link */
-.download-link-container {
-    margin-top: 15px;
-    padding: 10px;
-    background-color: #ecf4f9;
-    border-radius: 6px;
-    text-align: left;
-}
-
-.download-link {
-    color: #3498db;
-    text-decoration: none;
-    word-break: break-all;
-    font-weight: normal;
-}
-
-.download-link:hover {
-    text-decoration: underline;
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
 }

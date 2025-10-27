@@ -1,277 +1,232 @@
-import React, { useState } from 'react';
-// Import the CSS file here (assuming you save the CSS below in FileUpload.css)
-// import './FileUpload.css'; 
+import React, { useState, useEffect } from 'react';
+// Add 'del' to the imports for our delete functionality
+import { get, del } from 'aws-amplify/api';
+import { fetchAuthSession } from 'aws-amplify/auth';
+import './App.css'; // Import App CSS for component styles
 
-function FileUpload() {
+function FileUpload({ user }) {
   const [selectedFile, setSelectedFile] = useState(null);
-  const [message, setMessage] = useState('Choose a file and then press the Upload button');
+  const [message, setMessage] = useState('Choose a file to upload or view your files below.');
   const [isLoading, setIsLoading] = useState(false);
-  const [downloadFileName, setDownloadFileName] = useState('');
-  const [downloadUrl, setDownloadUrl] = useState(null);
+  const [fileList, setFileList] = useState([]);
 
-  const apiEndpoint = 'https://h5u9i0y7l0.execute-api.us-east-1.amazonaws.com/prod/file-upload';
-
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setSelectedFile(file);
-      setMessage(`File selected: ${file.name}`);
-      setDownloadUrl(null);
-    }
-  };
-
-  const handleDownloadNameChange = (event) => {
-    setDownloadFileName(event.target.value);
-  };
-
-  const handleUpload = async () => {
-    if (!selectedFile) {
-      setMessage('Please choose a file first!');
-      return;
-    }
-
-    setIsLoading(true);
-    setMessage('Uploading...');
-    setDownloadUrl(null);
-
-    const url = `${apiEndpoint}?action=upload&fileName=${encodeURIComponent(selectedFile.name)}`;
-
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': selectedFile.type || 'application/octet-stream',
-        },
-        body: selectedFile,
-      });
-
-      if (response.ok) {
-        setMessage('✅ File uploaded successfully! You can now try downloading it.');
-      } else {
-        const errorData = await response.json();
-        setMessage(`❌ Upload failed: ${errorData.message || 'Server error'}`);
-      }
-    } catch (error) {
-      console.error('Network error:', error);
-      setMessage(`❌ Upload failed: There was a network error. Please check the console.`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleDownload = async () => {
-    if (!downloadFileName) {
-      setMessage('Please enter a file name to download!');
-      return;
-    }
-
-    setIsLoading(true);
-    setMessage(`Requesting download link for: ${downloadFileName}...`);
-    setDownloadUrl(null);
-
-    const url = `${apiEndpoint}?action=download&fileName=${encodeURIComponent(downloadFileName)}`;
-
-    try {
-      const response = await fetch(url, { method: 'GET' });
-
-      if (response.ok) {
-        const data = await response.json();
-
-        if (data.downloadUrl) {
-          setMessage(`✅ Success! Download link generated for ${downloadFileName}.`);
-          setDownloadUrl(data.downloadUrl);
-          window.location.href = data.downloadUrl;
-        } else {
-          setMessage(`❌ Download failed: File not found or no URL returned.`);
-        }
-      } else {
-        const errorData = await response.json();
-        setMessage(`❌ Download failed: ${errorData.message || 'Server error'}`);
-      }
-    } catch (error) {
-      console.error('Network error:', error);
-      setMessage(`❌ Download failed: There was a network error.`);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Function to determine message class
-  const getMessageClass = () => {
-    if (message.includes('✅')) return 'success';
-    if (message.includes('❌')) return 'error';
-    if (isLoading) return 'loading';
-    return 'info';
-  };
-
-  return (
-    <div className="file-handler-container">
-      <h2 className="header">File Upload & Download System</h2>
-      <p className="subtitle">File Handling with React and a Serverless API!</p>
-
-      {/* Upload Section */}
-      <div className="section upload-section">
-        <h3 className="section-title">⬆️ Upload File</h3>
-        <label className="file-input-label">
-            {selectedFile ? selectedFile.name : "Choose File"}
-            <input
-                type="file"
-                className="file-input-hidden"
-                onChange={handleFileChange}
-                disabled={isLoading}
-            />
-        </label>
-        <button
-          onClick={handleUpload}
-          className="action-button upload-button"
-          disabled={!selectedFile || isLoading}
-        >
-          {isLoading ? 'Processing...' : 'Upload'}
-        </button>
-      </div>
-<hr/>
-      {/* Download Section */}
-      <div className="section download-section">
-        <h3 className="section-title">⬇️ Download File</h3>
-        <input
-          type="text"
-          placeholder="Enter file name (e.g., photo.jpg)"
-          value={downloadFileName}
-          onChange={handleDownloadNameChange}
-          onKeyDown={(e) => { if (e.key === 'Enter') handleDownload(); }}
-          disabled={isLoading}
-          className="text-input download-input"
-        />
-        <button
-          onClick={handleDownload}
-          disabled={!downloadFileName || isLoading}
-          className="action-button download-button"
-        >
-          Download
-        </button>
-      </div>
-
-      {/* Message Area */}
-      <p className={`message ${getMessageClass()}`}>{message}</p>
-      
-      {/* Download Link Display */}
-      {downloadUrl && (
-        <div className="download-link-container">
-          <p>
-            📥 **Link Ready:**{' '}
-            <a 
-              href={downloadUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="download-link"
-            >
-              Click here to download
-            </a>
-          </p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-export default FileUpload;
-//old code
-/*import React, { useState } from 'react';
-
-function FileUpload() {
-  // State hooks to manage the file, loading status, and user messages
-  const [selectedFile, setSelectedFile] = useState(null);
-  const [message, setMessage] = useState('Choose a file and then press the Upload button');
-  const [isLoading, setIsLoading] = useState(false);
-
-  // --- IMPORTANT: Replace this with your actual API Gateway invoke URL ---
-  const apiEndpoint = 'https://h5u9i0y7l0.execute-api.us-east-1.amazonaws.com/prod/file-upload';
-  */
-
-  /*
-   * Handles the change event from the file input.
-   * @param {React.ChangeEvent<HTMLInputElement>} event The file input change event.
-   */
-
+  // Assuming 'fileListAPI' is configured in your Amplify setup
+  const apiName = 'fileListAPI';
   
- /*
-  const handleFileChange = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setSelectedFile(file);
-      setMessage(`File selected: ${file.name}`);
+  const getJwtToken = async () => {
+    try {
+      const session = await fetchAuthSession();
+      // We use the ID token for authorization against our API Gateway
+      return session.tokens?.idToken?.toString();
+    } catch (error) {
+      console.error("Error fetching session token:", error);
+      return null;
     }
   };
-*/
-  /*
-   * Handles the upload process when the button is clicked.
-   */
 
- /* 
+  const fetchFiles = async () => {
+    setMessage("Fetching your files...");
+    setIsLoading(true);
+    try {
+      const token = await getJwtToken();
+      const restOperation = get({
+        apiName: apiName,
+        path: '/files',
+        options: {
+          headers: { 'Authorization': token }
+        }
+      });
+      const response = await restOperation.response;
+      // We must check for status to handle unauthorized errors gracefully
+      if (response.statusCode === 403) {
+          throw new Error("Authorization failed. Please ensure your Cognito Identity Pool is configured.");
+      }
+      const data = await response.body.json();
+      setFileList(data);
+      setMessage(data.length > 0 ? "Your uploaded files are listed below." : "You have not uploaded any files yet.");
+    } catch (error) {
+      console.error('Error fetching files:', error);
+      // Display a clear error if the API fails
+      setMessage(`❌ Error fetching files: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  useEffect(() => {
+    if (user) {
+        fetchFiles();
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  const handleFileChange = (event) => {
+    setSelectedFile(event.target.files[0]);
+    if (event.target.files[0]) {
+        setMessage(`File selected: ${event.target.files[0].name}`);
+    }
+  };
+
   const handleUpload = async () => {
     if (!selectedFile) {
-      setMessage('Please choose a file first!');
-      return;
+        setMessage('❌ Please choose a file first!');
+        return;
     }
-
     setIsLoading(true);
-    setMessage('Uploading...');
-
-    // Construct the full API URL with the filename as a query parameter
-    const url = `${apiEndpoint}?fileName=${encodeURIComponent(selectedFile.name)}`;
-
+    setMessage('Getting upload URL...');
     try {
-      // Use the fetch API to send the file to your AWS endpoint
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          // The Content-Type header is important for API Gateway to correctly handle the binary payload
-          'Content-Type': selectedFile.type || 'application/octet-stream',
-        },
-        body: selectedFile, // The raw file is the request body
+      const token = await getJwtToken();
+      const getUrlOperation = get({
+        apiName: apiName,
+        path: '/generate-url',
+        options: {
+          headers: { 'Authorization': token },
+          queryParams: { fileName: selectedFile.name }
+        }
       });
-
-      if (response.ok) {
-        // Handle a successful upload
-        setMessage('File uploaded successfully!');
+      const response = await getUrlOperation.response;
+      // The backend returns { uploadUrl: '...' }
+      const { uploadUrl } = await response.body.json(); 
+      setMessage('Uploading file...');
+      const uploadResponse = await fetch(uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': selectedFile.type || 'application/octet-stream' },
+          body: selectedFile,
+      });
+      if (uploadResponse.ok) {
+          setMessage('✅ File uploaded successfully!');
+          fetchFiles();
       } else {
-        // Handle server-side errors
-        const errorData = await response.json();
-        setMessage(`Upload failed: ${errorData.message || 'Server error'}`);
+          // Log S3 response status for better debugging
+          const errorText = await uploadResponse.text();
+          throw new Error(`S3 upload failed with status ${uploadResponse.status}: ${errorText}`);
       }
     } catch (error) {
-      // Handle network errors
-      console.error('Network error:', error);
-      setMessage(`Upload failed: There was a network error. Please check the console.`);
+        console.error('Upload failed:', error);
+        setMessage(`❌ Upload failed: ${error.message}`);
     } finally {
-      // Reset the loading state whether the upload succeeded or failed
       setIsLoading(false);
     }
   };
 
-  return (
-    <div style={{ textAlign: 'center', fontFamily: 'Arial, sans-serif', maxWidth: '500px', margin: '50px auto', padding: '20px', border: '1px solid #ccc', borderRadius: '8px' }}>
-      <h2>File Upload Download System</h2>
-      <p>File Upload with React and a severless API!</p>
-      <div style={{ margin: '20px 0'}}>
-        <input
-        type="file"
-          onChange={handleFileChange} 
-          disabled={isLoading} 
-        />
-        <button 
-          onClick={handleUpload} 
-          disabled={!selectedFile || isLoading}
-        >
-          {isLoading ? 'Uploading...' : 'Upload'}
-        </button>
-      </div>
+  const handleDownload = async (fileName) => {
+    setMessage(`Preparing to download ${fileName}...`);
+    setIsLoading(true);
+    try {
+      const token = await getJwtToken();
+      const getUrlOperation = get({
+        apiName: apiName,
+        path: '/download',
+        options: {
+          headers: { 'Authorization': token },
+          queryParams: { fileName: fileName }
+        }
+      });
+      const response = await getUrlOperation.response;
+      
+      // We must check for a 403/404 response immediately
+      if (response.statusCode === 403 || response.statusCode === 404) {
+          throw new Error("Access Denied: You do not have permission to download this file.");
+      }
+      
+      // CRITICAL FIX: Expect 'url' from Lambda, not 'downloadUrl'
+      const { url } = await response.body.json(); 
+      
+      if (!url) {
+        // If the backend returns 200 but the body is missing the URL
+        throw new Error("Could not get a download link. Server response was missing URL.");
+      }
+      
+      window.location.href = url;
+      setMessage(`Download for ${fileName} has started.`);
+      
+      // Assuming successful initiation, start the background refresh
+      fetchFiles(); 
 
-      <p>{message}</p>
+    } catch (error) {
+      console.error('Download failed:', error);
+      setMessage(`❌ Download failed for ${fileName}: ${error.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDelete = async (fileName) => {
+    if (!window.confirm(`Are you sure you want to delete ${fileName}? This action cannot be undone.`)) {
+      return;
+    }
+
+    setMessage(`Deleting ${fileName}...`);
+    setIsLoading(true);
+    try {
+      const token = await getJwtToken();
+      const delOperation = del({
+        apiName: apiName,
+        path: '/delete',
+        options: {
+          headers: { 'Authorization': token },
+          queryParams: { fileName: fileName }
+        }
+      });
+
+      const response = await delOperation.response;
+      
+      if (response.statusCode === 403) {
+          throw new Error("Access Denied: You do not have permission to delete this file.");
+      }
+      
+      setMessage(`✅ Successfully deleted ${fileName}.`);
+      
+      fetchFiles();
+
+    } catch (error) {
+      console.error('Delete failed:', error);
+      setMessage(`❌ Delete failed for ${fileName}: ${error.message}`); 
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  return (
+    <div className="file-upload-container">
+        <div className="upload-section">
+          <input type="file" onChange={handleFileChange} disabled={isLoading} />
+          <button onClick={handleUpload} disabled={!selectedFile || isLoading}>
+            {isLoading ? 'Processing...' : 'Upload'}
+          </button>
+        </div>
+        {/* Use a simple ternary for color styling based on the message content */}
+        <p className={`message ${message.startsWith('❌') ? 'error' : message.startsWith('✅') ? 'success' : 'info'}`} 
+           style={{ padding: '12px 20px', margin: '20px' }}>
+          {message}
+        </p>
+        <div className="file-list-section">
+          <h3>🗂️ Your Files</h3>
+          <button onClick={fetchFiles} disabled={isLoading}>Refresh List</button>
+          {fileList.length > 0 ? (
+            <ul style={{ listStyle: 'none', padding: 0 }}>
+              {fileList.map((file, index) => (
+                // Using className for better styling and readability
+                <li key={index} className="file-list-item">
+                  <span>{file.fileName}</span>
+                  <div>
+                    <span style={{ color: '#888', marginRight: '20px', fontSize: '0.9em' }}>{new Date(file.uploadTimestamp).toLocaleString()}</span>
+                    <button onClick={() => handleDownload(file.fileName)} disabled={isLoading} className="action-button download-button">
+                      Download
+                    </button>
+                    <button onClick={() => handleDelete(file.fileName)} disabled={isLoading} className="action-button delete-button" style={{ marginLeft: '10px', backgroundColor: '#e74c3c' }}>
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            !isLoading && <p>No files found.</p>
+          )}
+        </div>
     </div>
   );
 }
 
 export default FileUpload;
-*/
-
